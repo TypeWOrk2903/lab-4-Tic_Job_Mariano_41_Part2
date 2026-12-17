@@ -48,6 +48,8 @@ $router->mount('/motorista', function() use ($router) {
     
     // A URL real no navegador será: /motorista/dashboard-motorista
     $router->get('/', 'Driver@index'); 
+    $router->match("GET|POST","/meucarro","Driver@Mycar");
+     $router->match("GET|POST","/minhasviagens","Driver@Mytravel");
 });
 
 // Executar o roteador
