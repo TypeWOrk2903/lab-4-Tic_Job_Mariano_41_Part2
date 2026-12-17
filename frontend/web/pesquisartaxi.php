@@ -3,7 +3,7 @@
 // VIEW - PESQUISAR TAXI / VIAGENS
 // ================================================
 
-$rides = $rides ?? []; // Caso venha do controller
+ // Caso venha do controller
 $isLoggedIn = $IsloggeIn ?? false; // Nome da variável enviada pelo controller
 ?>
 
@@ -57,7 +57,7 @@ $isLoggedIn = $IsloggeIn ?? false; // Nome da variável enviada pelo controller
         <div class="search-sep"></div>
         <div class="search-field" style="max-width:140px">
           <i class="fa-regular fa-calendar"></i>
-          <input type="date" value="<?= $date ?? date('Y-m-d') ?>" style="font-size:.78rem" />
+          <input type="datetime-local" value="<?= $date ?? date('Y-m-d H:i') ?>" style="font-size:.78rem" />
         </div>
         <div class="search-sep"></div>
         <div class="search-field" style="max-width:120px">
@@ -94,13 +94,17 @@ $isLoggedIn = $IsloggeIn ?? false; // Nome da variável enviada pelo controller
       <div class="results-header">
         <div>
           <div class="results-title">
-            <span class="results-count"><?= count($rides) ?></span>
+           <?php if(!empty($rides)):?>
+               <span class="results-count"><?= count($rides) ?></span>
+            <?php endif;?>   
             <span data-i18n="results.title">viagens disponíveis</span>
           </div>
           <div class="results-meta">
-            <?php if (!empty($origin) && !empty($destination)) : ?>
-              <?= htmlspecialchars($origin ?? '') ?> → <?= htmlspecialchars($destination ?? '') ?> • <?= $date ?? date('d/m/Y') ?>
-            <?php endif; ?>
+            <?php if (!empty($origin) &&  !empty($destination)):
+             if (!empty($location) ) : ?>
+              <?= htmlspecialchars($location->getLocationName($origin) ?? '') ?> → <?= htmlspecialchars($location->getLocationName($destination) ?? '') ?> • <?= $date ?? date('d/m/Y') ?>
+            <?php endif;endif;
+             ?>
           </div>
         </div>
       </div>
@@ -112,6 +116,7 @@ $isLoggedIn = $IsloggeIn ?? false; // Nome da variável enviada pelo controller
           <div class="empty-sub" data-i18n="empty.sub">Tente ajustar os filtros ou escolha outra data.</div>
         </div>
       <?php else: ?>
+        
         <?php foreach ($rides as $ride):
           $discount = ($ride['available_seats'] >= 3) ? 10 : 0;
           $finalPrice = $ride['price_per_seat'] * (1 - $discount / 100);
@@ -126,9 +131,11 @@ $isLoggedIn = $IsloggeIn ?? false; // Nome da variável enviada pelo controller
               <div class="trip-route-row">
                 <div style="text-align:right">
                   <div class="trip-time"><?= date('H:i', strtotime($ride['departure_time'])) ?></div>
-                  <?php if (!empty($origin)) : ?>
-                    <div class="trip-place"><?= htmlspecialchars($ride['origin_city'] ?? $origin) ?></div>
-                  <?php endif; ?>
+                  <?php  
+                     if (!empty($origin) && !empty($location)):
+                  if (!empty($location->getLocationName($origin))) : ?>
+                    <div class="trip-place"><?= htmlspecialchars($ride['origin_city'] ?? $location->getLocationName($origin)) ?></div>
+                  <?php endif;endif; ?>
                 </div>
                 <div class="route-line-wrap">
                   <div class="route-dot-from"></div>
@@ -138,8 +145,8 @@ $isLoggedIn = $IsloggeIn ?? false; // Nome da variável enviada pelo controller
                 </div>
                 <div>
                   <div class="trip-time"><?= date('H:i', strtotime($ride['departure_time'] . ' +40 minutes')) ?></div>
-                  <?php if (!empty($destination)): ?>
-                    <div class="trip-place"><?= htmlspecialchars($ride['destination_city'] ?? $destination) ?></div>
+                  <?php  if (!empty($destination) && !empty($location)): ?>
+                    <div class="trip-place"><?= htmlspecialchars($ride['destination_city'] ?? $location->$location->getLocationName($destination)) ?></div>
                   <?php endif; ?>
                 </div>
                 <div class="trip-price">

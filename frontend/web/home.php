@@ -1,681 +1,461 @@
 ﻿<!DOCTYPE html>
-<html lang="pt" data-theme="light">
-
+<html lang="pt">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <?php if(!empty($pageTitle)): ?>
-  <title><?= $pageTitle ?></title>
-  <?php endif;  ?>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><?= $pageTitle; ?></title>
+<link rel="shortcut icon" href="<?=url_asset("img/favicon.ico"); ?>" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- CDNs -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ══════════════════ TOKENS — PALETA CARPOOL ══════════════════ */
+:root{
+  --bg:#f0f2f5;
+  --surface:#ffffff;
+  --blue:#1e3a8a;
+  --blue-light:#3b82f6;
+  --accent:#ffaa44;
+  --accent-600:#e8942f;
+  --accent-soft:#fff4e0;
+  --ink:#0b0f19;
+  --muted:#6b7280;
+  --line:rgba(30,58,138,.12);
+  --radius:16px; --radius-sm:12px;
+  --shadow-sm:0 2px 10px rgba(16,24,40,.06);
+  --shadow-md:0 14px 40px -16px rgba(30,58,138,.22);
+  --head:'Poppins',sans-serif; --body:'Inter',sans-serif;
+  --ease:.35s cubic-bezier(.4,0,.2,1);
+}
+.dark{
+  --bg:#0b0f19;
+  --surface:#111827;
+  --blue:#3b82f6;
+  --blue-light:#60a5fa;
+  --accent:#ff8a3d;
+  --accent-600:#ffaa44;
+  --accent-soft:#2a1a07;
+  --ink:#f1f5f9;
+  --muted:#94a3b8;
+  --line:rgba(59,130,246,.15);
+  --shadow-sm:0 2px 10px rgba(0,0,0,.4);
+  --shadow-md:0 14px 40px -16px rgba(0,0,0,.6);
+}
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'cp-bg': '#f0f2f5',
-            'cp-blue': '#1e3a8a',
-            'cp-accent': '#ffaa44',
-            'cp-dark-bg': '#0b0f19',
-            'cp-dark-bl': '#3b82f6',
-            'cp-dark-ac': '#ff8a3d',
-          },
-          fontFamily: {
-            display: ['"Oswald"', 'sans-serif'],
-            sans: ['"Outfit"', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="<?= url_asset("css/style.css"); ?>">
+/* ══════════════════ BASE ══════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.65;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background var(--ease),color var(--ease)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:var(--body);cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:var(--accent);color:#111}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.container{width:min(1200px,92%);margin-inline:auto}
+.section{padding:clamp(3.5rem,8vw,6rem) 0}
+.eyebrow{font-family:var(--head);font-weight:700;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;margin-bottom:.6rem}
+.section-title{font-family:var(--head);font-weight:800;letter-spacing:-.5px;
+  font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.15;color:var(--blue);margin-bottom:.6rem}
+.dark .section-title{color:var(--blue-light)}
+.section-sub{color:var(--muted);font-size:1.02rem;max-width:560px}
+.center{text-align:center}.center .section-sub{margin-inline:auto}
+
+/* ══════════════════ BOTÕES ══════════════════ */
+.btn{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--head);
+  font-weight:600;font-size:.92rem;padding:.85rem 1.7rem;border-radius:99px;transition:all var(--ease)}
+.btn-blue{background:var(--blue);color:#fff}
+.dark .btn-blue{background:var(--blue-light);color:#0b0f19}
+.btn-blue:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.btn-outline{border:1.5px solid var(--line);color:var(--ink)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-accent{background:var(--accent);color:#111}
+.btn-accent:hover{background:var(--accent-600);transform:translateY(-2px)}
+
+/* ══════════════════ NAVBAR ══════════════════ */
+.nav{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--bg),transparent 12%);
+  backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid var(--line);transition:background var(--ease),border-color var(--ease)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:74px}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--head);font-weight:800;font-size:1.4rem;letter-spacing:-.5px;color:var(--blue)}
+.dark .brand{color:var(--blue-light)}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);
+  display:grid;place-items:center;color:#111;font-size:1rem;box-shadow:var(--shadow-sm)}
+.nav-links{display:flex;gap:2.2rem;list-style:none}
+.nav-links a{font-size:.92rem;font-weight:500;color:var(--muted);position:relative;transition:color var(--ease)}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--accent);border-radius:2px;transition:width var(--ease)}
+.nav-links a:hover{color:var(--ink)}.nav-links a:hover::after{width:100%}
+.nav-actions{display:flex;align-items:center;gap:1rem}
+.theme-toggle{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);transition:all var(--ease)}
+.theme-toggle:hover{color:var(--accent);border-color:var(--accent)}
+.burger{display:none}
+
+/* ══════════════════ HERO ══════════════════ */
+.hero{position:relative;overflow:hidden;padding:clamp(2.5rem,6vw,4.5rem) 0 clamp(3rem,7vw,5rem)}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:2rem;position:relative;z-index:2}
+.hero h1{font-family:var(--head);font-weight:800;letter-spacing:-1.5px;line-height:1.05;
+  font-size:clamp(2.4rem,5.5vw,3.9rem);margin-bottom:1.1rem;color:var(--blue)}
+.dark .hero h1{color:var(--blue-light)}
+.hero h1 .hl{color:var(--accent)}
+.hero p{color:var(--muted);font-size:1.08rem;max-width:440px;margin-bottom:1.8rem}
+.hero-cta{display:flex;gap:.9rem;flex-wrap:wrap}
+.hero-media{position:relative}
+.hero-car{width:100%;border-radius:var(--radius);box-shadow:var(--shadow-md);transform:translateY(8px)}
+.dotmap{position:absolute;inset:-10% -8% 0 18%;z-index:-1;opacity:.9;pointer-events:none}
+.dotmap svg{width:100%;height:100%}
+
+/* ══════════════════ RECALL (6 itens + carro) ══════════════════ */
+.recall-stage{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.5rem;margin-top:3rem}
+.recall-col{display:flex;flex-direction:column;gap:1.6rem}
+.recall-col.left{align-items:flex-end;text-align:right}
+.recall-item{display:flex;align-items:center;gap:.9rem;max-width:280px}
+.recall-col.left .recall-item{flex-direction:row-reverse}
+.recall-ico{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent-600);display:grid;place-items:center;font-size:1.15rem;border:1px solid var(--line);transition:all var(--ease)}
+.recall-item:hover .recall-ico{background:var(--accent);color:#111;transform:scale(1.06)}
+.recall-item h4{font-family:var(--head);font-weight:600;font-size:1rem;margin-bottom:.1rem;color:var(--blue)}
+.dark .recall-item h4{color:var(--blue-light)}
+.recall-item span{font-size:.85rem;color:var(--muted)}
+.recall-car{position:relative;width:clamp(220px,28vw,340px);aspect-ratio:1;display:grid;place-items:center}
+.recall-car::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-soft) 0%,transparent 70%)}
+.recall-car img{position:relative;width:100%;transform:rotate(-8deg);filter:drop-shadow(0 24px 30px rgba(0,0,0,.18))}
+
+/* ══════════════════ COMPANION ══════════════════ */
+.companion{background:var(--surface);border-block:1px solid var(--line)}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:center}
+.comp-media{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-md)}
+.comp-media img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+.comp-media .badge{position:absolute;left:1.2rem;bottom:1.2rem;background:var(--surface);
+  padding:.7rem 1.1rem;border-radius:12px;box-shadow:var(--shadow-sm);font-family:var(--head);font-weight:700;font-size:.85rem;display:flex;gap:.5rem;align-items:center;color:var(--blue)}
+.dark .comp-media .badge{color:var(--blue-light)}
+.comp-media .badge i{color:var(--accent)}
+.comp-copy p{color:var(--muted);margin-bottom:1rem}
+.comp-list{list-style:none;display:grid;gap:.7rem;margin:1.4rem 0 1.8rem}
+.comp-list li{display:flex;gap:.7rem;align-items:flex-start;font-size:.95rem}
+.comp-list i{color:var(--accent);margin-top:.2rem}
+
+/* ══════════════════ APPS / QR ══════════════════ */
+.apps-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem}
+.app-card{display:flex;gap:1.5rem;align-items:center;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem}
+.qr{flex:0 0 auto;width:118px;height:118px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
+.qr img{width:100%;height:100%}
+.app-info h3{font-family:var(--head);font-weight:700;font-size:1.15rem;margin-bottom:.4rem;color:var(--blue)}
+.dark .app-info h3{color:var(--blue-light)}
+.app-info p{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+.store-badges{display:flex;gap:.6rem;flex-wrap:wrap}
+.store{display:inline-flex;align-items:center;gap:.5rem;background:var(--blue);color:#fff;
+  padding:.55rem 1rem;border-radius:10px;font-size:.8rem;font-weight:600;transition:transform var(--ease)}
+.dark .store{background:var(--blue-light);color:#0b0f19}
+.store:hover{transform:translateY(-2px)}
+.store svg{width:18px;height:18px;fill:currentColor}
+
+/* ══════════════════ BLOG ══════════════════ */
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin-top:2.5rem}
+.post{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:all var(--ease)}
+.post:hover{transform:translateY(-6px);box-shadow:var(--shadow-md)}
+.post-img{position:relative;aspect-ratio:16/10;overflow:hidden}
+.post-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.post:hover .post-img img{transform:scale(1.06)}
+.tag{position:absolute;top:1rem;left:1rem;background:var(--accent);color:#111;
+  font-family:var(--head);font-weight:700;font-size:.72rem;padding:.35rem .7rem;border-radius:99px;letter-spacing:.04em}
+.post-body{padding:1.4rem}
+.post-body h3{font-family:var(--head);font-weight:700;font-size:1.1rem;line-height:1.3;margin-bottom:.8rem;color:var(--blue)}
+.dark .post-body h3{color:var(--blue-light)}
+.post-meta{display:flex;align-items:center;gap:.6rem;color:var(--muted);font-size:.82rem}
+.post-meta .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-600));display:grid;place-items:center;color:#111;font-weight:700;font-size:.7rem}
+
+/* ══════════════════ BOOKING FORM ══════════════════ */
+.book{background:var(--surface);border-block:1px solid var(--line)}
+.book-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:center}
+.form-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);
+  padding:2rem;box-shadow:var(--shadow-md)}
+.dark .form-card{background:var(--surface)}
+.form-card h3{font-family:var(--head);font-weight:700;font-size:1.4rem;margin-bottom:.3rem;color:var(--blue)}
+.dark .form-card h3{color:var(--blue-light)}
+.form-card .hint{color:var(--muted);font-size:.9rem;margin-bottom:1.5rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.4rem}
+.input{width:100%;padding:.85rem 1rem;border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--ink);font-size:.95rem;outline:none;transition:all var(--ease)}
+.dark .input{background:var(--bg)}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-foot{font-size:.85rem;color:var(--muted);text-align:center;margin-top:1rem}
+.form-foot a{color:var(--accent);font-weight:600}
+
+/* ══════════════════ FOOTER ══════════════════ */
+footer{background:var(--blue);color:#fff;padding:4rem 0 2rem}
+.dark footer{background:#050810;border-top:1px solid var(--line)}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:3rem}
+.foot-brand{font-family:var(--head);font-weight:800;font-size:1.6rem;margin-bottom:1rem;display:flex;gap:.5rem;align-items:center;color:#fff}
+.foot-brand .mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#111;font-size:.9rem}
+.foot-desc{color:rgba(255,255,255,.65);font-size:.9rem;max-width:280px}
+.foot-col h5{font-family:var(--head);font-weight:700;font-size:.95rem;margin-bottom:1.1rem;color:#fff}
+.foot-col ul{list-style:none;display:grid;gap:.6rem}
+.foot-col a{color:rgba(255,255,255,.6);font-size:.88rem;transition:all var(--ease)}
+.foot-col a:hover{color:var(--accent);transform:translateX(4px);display:inline-block}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.15);padding-top:1.6rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.foot-bottom small{color:rgba(255,255,255,.5);font-size:.82rem}
+.socials{display:flex;gap:.6rem}
+.socials a{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  display:grid;place-items:center;color:rgba(255,255,255,.75);transition:all var(--ease)}
+.socials a:hover{background:var(--accent);color:#111;border-color:var(--accent);transform:translateY(-3px)}
+
+/* ══════════════════ ANIMAÇÃO ══════════════════ */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ══════════════════ RESPONSIVO ══════════════════ */
+@media(max-width:980px){
+  .hero-grid,.comp-grid,.book-grid{grid-template-columns:1fr}
+  .hero-media{order:-1}.dotmap{inset:auto -5% 0 -5%;height:60%}
+  .recall-stage{grid-template-columns:1fr;gap:2rem}
+  .recall-car{order:-1;margin-inline:auto}
+  .recall-col{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1rem}
+  .recall-col.left{align-items:center;text-align:center}
+  .recall-col.left .recall-item{flex-direction:row}
+  .blog-grid,.apps-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:680px){
+  .nav-links{display:none}.burger{display:grid}
+  .blog-grid,.apps-grid,.foot-grid{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  .app-card{flex-direction:column;text-align:center}
+}
+</style>
 </head>
-
 <body>
 
-  <!-- ─── PRELOADER ──────────────────────────────────────────────── -->
-  <div id="preloader">
-    <div class="preloader-logo">CAR<span>POOL</span></div>
-    <div class="preloader-bar"></div>
-  </div>
-
-  <!-- ─── NAVBAR ────────────────────────────────────────────────── -->
-  <nav class="navbar">
-    <a href="<?= url("/") ?>" class="nav-brand">CAR<span>POOL</span></a>
+<!-- ══════════ NAVBAR ══════════ -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="#" class="brand"><span class="mark"><i class="fa-solid fa-car-side"></i></span>Carpool</a>
     <ul class="nav-links">
-      <li><a href="#features" data-i18n="nav.features">Funcionalidades</a></li>
-      <li><a href="#how" data-i18n="nav.how">Como Funciona</a></li>
-      <li><a href="#testimonials" data-i18n="nav.testimonials">Testemunhos</a></li>
-      <?php if (!empty($isLoggedIn)): ?>
-        <li><a href="<?= url("/minhas-viagens") ?>" data-i18n="nav.my-trips">Minhas Viagens</a></li>
-        <?php endif; ?>
+      <li><a href="#about">Como funciona</a></li>
+      <li><a href="#how">Vantagens</a></li>
+      <li><a href="#news">Blog</a></li>
+      <li><a href="#book">Registar</a></li>
     </ul>
-    <div class="nav-controls">
-      
-      <button id="lang-toggle" class="neu-btn" title="Trocar idioma">
-        <i class="fa-solid fa-globe"></i>
-        <span id="lang-label">EN</span>
-      </button>
-      <button id="theme-toggle" class="neu-btn" title="Alternar tema">
-        <i class="fa-solid fa-moon" id="theme-icon"></i>
-      </button>
-      <?php if (!empty($isLoggedIn)): ?>
-            <!-- Usuário Logado -->
-            <a href="<?= url("/perfil") ?>" class="flex items-center gap-3 neu-btn">
-                <img src="<?= $userAvatar ?? url_asset("images/default-avatar.png") ?>" 
-                     alt="Perfil" 
-                     class="w-8 h-8 rounded-2xl object-cover border border-white shadow-sm">
-                <?php if(!empty($userName)):?>     
-                <span class="font-medium text-sm"><?= htmlspecialchars($userName ?? 'Utilizador') ?></span>
-                <?php endif?>
-            </a>
-            <a href="<?=url("/logout") ?>">Sair</a>
-        <?php else: ?>
-            <!-- Usuário Não Logado -->
-            <a href="<?= url("/login") ?>" class="neu-btn">
-                <i class="fa-solid fa-user"></i>
-                <span data-i18n="nav.login">Entrar</span>
-            </a>
-        <?php endif; ?>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeBtn" aria-label="Tema"><i class="fa-solid fa-moon"></i></button>
+      <a href="<?=url("/login") ?>" class="btn btn-outline" style="padding:.6rem 1.3rem">Entrar</a>
+      <a href="#book" class="btn btn-blue" style="padding:.6rem 1.4rem">Oferecer boleia</a>
+      <button class="burger theme-toggle"><i class="fa-solid fa-bars"></i></button>
     </div>
-  </nav>
-
-  <!-- ─── PAGE GRID ─────────────────────────────────────────────── -->
-  <div class="page-grid">
-
-    <!-- ════ MAIN COL ════════════════════════════════════════════ -->
-    <main class="main-col">
-
-      <!-- HERO -->
-      <section class="hero">
-        <div class="hero-bg"></div>
-        <div class="hero-content">
-          <div class="hero-badge">
-            <span class="dot"></span>
-            <span data-i18n="hero.badge">Plataforma de Mobilidade #1 em Angola</span>
-          </div>
-          <h1 data-i18n="hero.title_html">Partilhe a viagem.<br><em>Partilhe o futuro.</em></h1>
-          <p data-i18n="hero.subtitle">Conecte-se com colegas em Luanda, Huambo ou Benguela, poupe combustível e reduza emissões de CO₂ com a plataforma de carpooling mais inteligente de Angola.</p>
-          <div class="hero-ctas">
-            <a href="#sidebar-search" class="btn-primary">
-              <i class="fa-solid fa-magnifying-glass"></i>
-              <span data-i18n="hero.cta1">Encontrar Boleia</span>
-            </a>
-            <a href="<?= url("register") ?>" class="btn-secondary">
-              <i class="fa-solid fa-car-side"></i>
-              <span data-i18n="hero.cta2">Oferecer Boleia</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- STATS -->
-      <div class="stats-strip fade-in">
-        <div class="stat-item">
-          <span class="stat-num">32K+</span>
-          <span class="stat-label" data-i18n="stats.users">Utilizadores Ativos</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-num">890K</span>
-          <span class="stat-label" data-i18n="stats.rides">Viagens Realizadas</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-num">210T</span>
-          <span class="stat-label" data-i18n="stats.co2">CO₂ Poupado</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-num">850M Kz</span>
-          <span class="stat-label" data-i18n="stats.saved">Poupanças Totais</span>
-        </div>
-      </div>
-
-      <!-- FEATURES -->
-      <section class="section" id="features">
-        <h2 class="section-title fade-in" data-i18n="feat.title">Tudo o que precisa numa só plataforma</h2>
-        <p class="section-subtitle fade-in" data-i18n="feat.subtitle">Desenhado para tornar a mobilidade urbana mais simples, segura e sustentável.</p>
-        <div class="features-grid">
-          <div class="feature-card fade-in">
-            <div class="feature-icon"><i class="fa-solid fa-route"></i></div>
-            <h3 data-i18n="feat.f1.title">Correspondência Inteligente</h3>
-            <p data-i18n="feat.f1.desc">O nosso algoritmo encontra as melhores boleias com base na sua rota, horário e preferências pessoais.</p>
-          </div>
-          <div class="feature-card fade-in" style="transition-delay:.1s">
-            <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
-            <h3 data-i18n="feat.f2.title">Perfis Verificados</h3>
-            <p data-i18n="feat.f2.desc">Todos os condutores são verificados com documentação válida, carta de condução e avaliações da comunidade.</p>
-          </div>
-          <div class="feature-card fade-in" style="transition-delay:.2s">
-            <div class="feature-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
-            <h3 data-i18n="feat.f3.title">Pagamento Fácil</h3>
-            <p data-i18n="feat.f3.desc">Divida os custos automaticamente via Multicaixa Express, Unitel Money ou saldo CARPOOL. Sem dinheiro vivo, sem complicações.</p>
-          </div>
-          <div class="feature-card fade-in" style="transition-delay:.05s">
-            <div class="feature-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
-            <h3 data-i18n="feat.f4.title">Rastreio em Tempo Real</h3>
-            <p data-i18n="feat.f4.desc">Acompanhe a viagem ao vivo e partilhe a sua localização com amigos ou familiares para maior segurança.</p>
-          </div>
-          <div class="feature-card fade-in" style="transition-delay:.15s">
-            <div class="feature-icon"><i class="fa-solid fa-leaf"></i></div>
-            <h3 data-i18n="feat.f5.title">Pegada de Carbono</h3>
-            <p data-i18n="feat.f5.desc">Veja o impacto ambiental positivo de cada viagem partilhada com métricas de CO₂ personalizadas.</p>
-          </div>
-          <div class="feature-card fade-in" style="transition-delay:.25s">
-            <div class="feature-icon"><i class="fa-solid fa-bell"></i></div>
-            <h3 data-i18n="feat.f6.title">Alertas Inteligentes</h3>
-            <p data-i18n="feat.f6.desc">Receba notificações quando uma boleia compatível com o seu trajeto habitual ficar disponível.</p>
-          </div>
-        </div>
-      </section>
-
-      </section>
-
-      <!-- IMAGE GALLERY -->
-      <section class="img-section fade-in" id="gallery">
-        <h2 class="section-title" data-i18n="gallery.title">Caronas em Angola</h2>
-        <p class="section-subtitle" data-i18n="gallery.subtitle">Veja como o CARPOOL transforma a mobilidade urbana nas cidades angolanas.</p>
-        <div class="img-gallery">
-
-          <!-- Card 1 — Large: city road scene -->
-          <div class="img-card span-col">
-            <svg viewBox="0 0 480 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="skyAO" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f97316" />
-                  <stop offset="55%" stop-color="#fcd34d" />
-                  <stop offset="100%" stop-color="#fed7aa" />
-                </linearGradient>
-                <linearGradient id="rdAO" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#374151" />
-                  <stop offset="100%" stop-color="#1f2937" />
-                </linearGradient>
-              </defs>
-              <!-- Sky / sunset -->
-              <rect width="480" height="460" fill="url(#skyAO)" />
-              <!-- Sun disc -->
-              <circle cx="380" cy="130" r="55" fill="#fbbf24" opacity=".85" />
-              <circle cx="380" cy="130" r="70" fill="#fcd34d" opacity=".25" />
-              <!-- Buildings Luanda skyline -->
-              <rect x="0" y="170" width="55" height="180" fill="#1e3a8a" opacity=".8" rx="3" />
-              <rect x="8" y="185" width="10" height="12" fill="#fcd34d" opacity=".6" rx="1" />
-              <rect x="22" y="185" width="10" height="12" fill="#fcd34d" opacity=".6" rx="1" />
-              <rect x="36" y="185" width="10" height="12" fill="#fcd34d" opacity=".3" rx="1" />
-              <rect x="8" y="205" width="10" height="12" fill="#fcd34d" opacity=".4" rx="1" />
-              <rect x="22" y="205" width="10" height="12" fill="#fcd34d" opacity=".6" rx="1" />
-              <rect x="36" y="205" width="10" height="12" fill="#fcd34d" opacity=".5" rx="1" />
-              <rect x="60" y="140" width="70" height="210" fill="#1e40af" opacity=".85" rx="3" />
-              <rect x="70" y="155" width="12" height="14" fill="#fcd34d" opacity=".7" rx="1" />
-              <rect x="88" y="155" width="12" height="14" fill="#fcd34d" opacity=".5" rx="1" />
-              <rect x="106" y="155" width="12" height="14" fill="#fcd34d" opacity=".6" rx="1" />
-              <rect x="70" y="178" width="12" height="14" fill="#fcd34d" opacity=".4" rx="1" />
-              <rect x="88" y="178" width="12" height="14" fill="#fcd34d" opacity=".7" rx="1" />
-              <rect x="106" y="178" width="12" height="14" fill="#fcd34d" opacity=".3" rx="1" />
-              <rect x="70" y="201" width="12" height="14" fill="#fcd34d" opacity=".6" rx="1" />
-              <rect x="88" y="201" width="12" height="14" fill="#fcd34d" opacity=".5" rx="1" />
-              <rect x="140" y="200" width="45" height="150" fill="#2563eb" opacity=".7" rx="3" />
-              <rect x="148" y="212" width="9" height="11" fill="#fcd34d" opacity=".6" rx="1" />
-              <rect x="162" y="212" width="9" height="11" fill="#fcd34d" opacity=".4" rx="1" />
-              <rect x="148" y="230" width="9" height="11" fill="#fcd34d" opacity=".5" rx="1" />
-              <rect x="162" y="230" width="9" height="11" fill="#fcd34d" opacity=".7" rx="1" />
-              <rect x="195" y="220" width="35" height="130" fill="#1e3a8a" opacity=".75" rx="2" />
-              <rect x="240" y="185" width="55" height="165" fill="#1d4ed8" opacity=".8" rx="3" />
-              <rect x="249" y="198" width="10" height="12" fill="#fcd34d" opacity=".6" rx="1" />
-              <rect x="265" y="198" width="10" height="12" fill="#fcd34d" opacity=".4" rx="1" />
-              <rect x="281" y="198" width="10" height="12" fill="#fcd34d" opacity=".5" rx="1" />
-              <rect x="300" y="210" width="40" height="140" fill="#1e40af" opacity=".7" rx="2" />
-              <rect x="350" y="170" width="55" height="180" fill="#1e3a8a" opacity=".8" rx="3" />
-              <rect x="410" y="200" width="70" height="150" fill="#2563eb" opacity=".65" rx="2" />
-              <!-- Road -->
-              <rect x="0" y="340" width="480" height="120" fill="url(#rdAO)" rx="0" />
-              <!-- Lane markings -->
-              <rect x="0" y="390" width="60" height="6" fill="#fcd34d" opacity=".6" rx="3" />
-              <rect x="80" y="390" width="60" height="6" fill="#fcd34d" opacity=".6" rx="3" />
-              <rect x="160" y="390" width="60" height="6" fill="#fcd34d" opacity=".6" rx="3" />
-              <rect x="240" y="390" width="60" height="6" fill="#fcd34d" opacity=".6" rx="3" />
-              <rect x="320" y="390" width="60" height="6" fill="#fcd34d" opacity=".6" rx="3" />
-              <rect x="400" y="390" width="60" height="6" fill="#fcd34d" opacity=".6" rx="3" />
-              <!-- Road divider -->
-              <rect x="0" y="368" width="480" height="3" fill="#fff" opacity=".15" />
-              <!-- Car 1 (blue, main) -->
-              <g transform="translate(80,308)">
-                <rect x="0" y="20" width="120" height="52" fill="#1e3a8a" rx="8" />
-                <rect x="15" y="5" width="90" height="36" fill="#2563eb" rx="6" />
-                <rect x="20" y="8" width="38" height="26" fill="#bfdbfe" rx="3" opacity=".85" />
-                <rect x="62" y="8" width="38" height="26" fill="#bfdbfe" rx="3" opacity=".85" />
-                <circle cx="22" cy="72" r="14" fill="#111827" />
-                <circle cx="22" cy="72" r="8" fill="#374151" />
-                <circle cx="98" cy="72" r="14" fill="#111827" />
-                <circle cx="98" cy="72" r="8" fill="#374151" />
-                <!-- Headlights -->
-                <rect x="105" y="26" width="14" height="8" fill="#fcd34d" rx="2" />
-                <rect x="1" y="26" width="10" height="8" fill="#f87171" rx="2" />
-                <!-- People silhouettes -->
-                <circle cx="42" cy="17" r="7" fill="#fbbf24" opacity=".9" />
-                <circle cx="62" cy="17" r="7" fill="#f97316" opacity=".9" />
-                <circle cx="82" cy="17" r="7" fill="#fbbf24" opacity=".7" />
-              </g>
-              <!-- Car 2 (orange accent, far) -->
-              <g transform="translate(280,316)" opacity=".75">
-                <rect x="0" y="16" width="90" height="40" fill="#f97316" rx="6" />
-                <rect x="10" y="4" width="70" height="28" fill="#fed7aa" rx="5" />
-                <rect x="14" y="7" width="28" height="18" fill="#bfdbfe" rx="2" opacity=".8" />
-                <rect x="46" y="7" width="28" height="18" fill="#bfdbfe" rx="2" opacity=".8" />
-                <circle cx="18" cy="56" r="11" fill="#111827" />
-                <circle cx="18" cy="56" r="6" fill="#374151" />
-                <circle cx="72" cy="56" r="11" fill="#111827" />
-                <circle cx="72" cy="56" r="6" fill="#374151" />
-                <rect x="79" y="20" width="10" height="6" fill="#fcd34d" rx="2" />
-              </g>
-              <!-- Palm trees -->
-              <g transform="translate(435,230)">
-                <rect x="5" y="40" width="6" height="70" fill="#713f12" rx="2" />
-                <ellipse cx="8" cy="38" rx="18" ry="10" fill="#15803d" opacity=".9" transform="rotate(-20,8,38)" />
-                <ellipse cx="8" cy="35" rx="18" ry="8" fill="#16a34a" opacity=".85" transform="rotate(15,8,35)" />
-                <ellipse cx="8" cy="32" rx="14" ry="7" fill="#22c55e" opacity=".8" transform="rotate(-10,8,32)" />
-              </g>
-              <g transform="translate(5,255)" opacity=".7">
-                <rect x="5" y="40" width="5" height="55" fill="#713f12" rx="2" />
-                <ellipse cx="7" cy="38" rx="14" ry="8" fill="#15803d" opacity=".9" transform="rotate(-15,7,38)" />
-                <ellipse cx="7" cy="34" rx="14" ry="7" fill="#16a34a" opacity=".85" transform="rotate(10,7,34)" />
-              </g>
-            </svg>
-            <div class="img-label" data-i18n="gallery.img1">Avenida de Luanda — Boleias diárias</div>
-          </div>
-
-          <!-- Card 2 — Passengers sharing car -->
-          <div class="img-card">
-            <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="carInt" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#1e3a8a" />
-                  <stop offset="100%" stop-color="#0f172a" />
-                </linearGradient>
-              </defs>
-              <rect width="300" height="220" fill="url(#carInt)" />
-              <!-- Car interior background -->
-              <rect x="20" y="30" width="260" height="160" fill="#1e293b" rx="20" />
-              <!-- Dashboard -->
-              <rect x="30" y="120" width="240" height="50" fill="#0f172a" rx="10" />
-              <circle cx="90" cy="145" r="20" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2" />
-              <circle cx="90" cy="145" r="12" fill="#0f172a" />
-              <line x1="90" y1="133" x2="90" y2="142" stroke="#3b82f6" stroke-width="2" />
-              <rect x="120" y="132" width="80" height="26" fill="#0f172a" rx="6" />
-              <rect x="125" y="136" width="50" height="6" fill="#3b82f6" rx="3" opacity=".8" />
-              <rect x="125" y="146" width="35" height="5" fill="#f97316" rx="3" opacity=".6" />
-              <circle cx="230" cy="145" r="18" fill="#1e3a8a" stroke="#f97316" stroke-width="2" />
-              <rect x="226" y="141" width="8" height="8" fill="#f97316" rx="1" />
-              <!-- Windscreen -->
-              <rect x="45" y="38" width="210" height="72" fill="#bfdbfe" rx="14" opacity=".18" />
-              <!-- Seats & people -->
-              <!-- Driver seat -->
-              <rect x="35" y="70" width="55" height="55" fill="#1e40af" rx="8" />
-              <circle cx="62" cy="62" r="18" fill="#f97316" />
-              <rect x="50" y="78" width="24" height="28" fill="#fbbf24" rx="4" />
-              <!-- Passenger 1 -->
-              <rect x="100" y="70" width="50" height="55" fill="#1d4ed8" rx="8" />
-              <circle cx="125" cy="62" r="18" fill="#fb923c" />
-              <rect x="113" y="78" width="24" height="28" fill="#fed7aa" rx="4" />
-              <!-- Passenger 2 -->
-              <rect x="160" y="70" width="50" height="55" fill="#1e40af" rx="8" />
-              <circle cx="185" cy="62" r="18" fill="#fbbf24" />
-              <rect x="173" y="78" width="24" height="28" fill="#f97316" rx="4" />
-              <!-- Passenger 3 -->
-              <rect x="220" y="70" width="50" height="55" fill="#1d4ed8" rx="8" />
-              <circle cx="245" cy="62" r="18" fill="#fde68a" />
-              <rect x="233" y="78" width="24" height="28" fill="#fbbf24" rx="4" />
-              <!-- Smiles -->
-              <path d="M54 67 Q62 72 70 67" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-              <path d="M117 67 Q125 72 133 67" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-              <path d="M177 67 Q185 72 193 67" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-              <path d="M237 67 Q245 72 253 67" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" />
-              <!-- CARPOOL brand on dashboard -->
-              <text x="150" y="173" text-anchor="middle" font-size="9" fill="#f97316" font-family="Oswald,sans-serif" font-weight="700" letter-spacing="2">CARPOOL AO</text>
-            </svg>
-            <div class="img-label" data-i18n="gallery.img2">Partilha de boleia — 4 passageiros</div>
-          </div>
-
-          <!-- Card 3 — App / phone mockup -->
-          <div class="img-card">
-            <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="appBg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#f0f2f5" />
-                  <stop offset="100%" stop-color="#dbeafe" />
-                </linearGradient>
-              </defs>
-              <rect width="300" height="220" fill="url(#appBg)" />
-              <!-- Phone frame -->
-              <rect x="90" y="10" width="120" height="200" fill="#1e3a8a" rx="18" />
-              <rect x="96" y="22" width="108" height="176" fill="#f0f9ff" rx="12" />
-              <!-- Status bar -->
-              <rect x="96" y="22" width="108" height="18" fill="#1e3a8a" rx="12" />
-              <rect x="96" y="34" width="108" height="6" fill="#1e3a8a" />
-              <!-- App header -->
-              <rect x="96" y="40" width="108" height="30" fill="#1e3a8a" />
-              <text x="150" y="60" text-anchor="middle" font-size="10" fill="#fff" font-family="Oswald,sans-serif" font-weight="700" letter-spacing="1">CARPOOL AO</text>
-              <!-- Map area -->
-              <rect x="100" y="72" width="100" height="68" fill="#dbeafe" rx="6" />
-              <!-- Map roads -->
-              <line x1="100" y1="106" x2="200" y2="106" stroke="#93c5fd" stroke-width="3" />
-              <line x1="150" y1="72" x2="150" y2="140" stroke="#93c5fd" stroke-width="3" />
-              <line x1="100" y1="90" x2="130" y2="90" stroke="#bfdbfe" stroke-width="2" />
-              <line x1="170" y1="120" x2="200" y2="120" stroke="#bfdbfe" stroke-width="2" />
-              <!-- Map pins -->
-              <circle cx="125" cy="95" r="7" fill="#f97316" />
-              <circle cx="125" cy="95" r="4" fill="#fff" />
-              <circle cx="175" cy="115" r="7" fill="#1e3a8a" />
-              <circle cx="175" cy="115" r="4" fill="#fff" />
-              <!-- Route line -->
-              <path d="M125 95 Q155 80 175 115" fill="none" stroke="#f97316" stroke-width="2.5" stroke-dasharray="4,3" />
-              <!-- Car icon on route -->
-              <rect x="148" y="80" width="14" height="8" fill="#1e3a8a" rx="2" />
-              <rect x="150" y="77" width="10" height="5" fill="#2563eb" rx="1" />
-              <circle cx="151" cy="88" r="2.5" fill="#111" />
-              <circle cx="160" cy="88" r="2.5" fill="#111" />
-              <!-- Ride cards -->
-              <rect x="100" y="144" width="100" height="28" fill="#fff" rx="6" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.1))" />
-              <circle cx="114" cy="158" r="8" fill="#f97316" />
-              <rect x="126" y="151" width="45" height="5" fill="#1e3a8a" rx="2" />
-              <rect x="126" y="160" width="30" height="4" fill="#93c5fd" rx="2" />
-              <rect x="176" y="154" width="20" height="8" fill="#f97316" rx="4" />
-              <text x="186" y="160" text-anchor="middle" font-size="6" fill="#fff" font-family="Oswald,sans-serif" font-weight="700">1200Kz</text>
-              <!-- Bottom nav -->
-              <rect x="96" y="176" width="108" height="22" fill="#fff" rx="0" />
-              <rect x="96" y="190" width="108" height="8" fill="#fff" rx="12" />
-              <circle cx="120" cy="185" r="5" fill="#1e3a8a" />
-              <circle cx="150" cy="185" r="5" fill="#e2e8f0" />
-              <circle cx="180" cy="185" r="5" fill="#e2e8f0" />
-              <!-- Home indicator -->
-              <rect x="135" y="194" width="30" height="3" fill="#1e3a8a" rx="2" />
-            </svg>
-            <div class="img-label" data-i18n="gallery.img3">App CARPOOL — Mapa de rotas</div>
-          </div>
-
-          <!-- Card 4 — Road/highway Angola -->
-          <div class="img-card">
-            <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="skyRoad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fb923c" />
-                  <stop offset="60%" stop-color="#fde68a" />
-                  <stop offset="100%" stop-color="#ffedd5" />
-                </linearGradient>
-                <linearGradient id="grassAO" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#166534" />
-                  <stop offset="100%" stop-color="#14532d" />
-                </linearGradient>
-              </defs>
-              <rect width="300" height="180" fill="url(#skyRoad)" />
-              <!-- Horizon grass -->
-              <rect x="0" y="90" width="300" height="90" fill="url(#grassAO)" />
-              <!-- Road -->
-              <polygon points="90,90 210,90 300,180 0,180" fill="#374151" />
-              <!-- Road markings perspective -->
-              <line x1="150" y1="92" x2="145" y2="110" stroke="#fcd34d" stroke-width="3" opacity=".8" />
-              <line x1="150" y1="116" x2="142" y2="136" stroke="#fcd34d" stroke-width="3" opacity=".7" />
-              <line x1="150" y1="142" x2="138" y2="165" stroke="#fcd34d" stroke-width="3" opacity=".6" />
-              <!-- Car (perspective) -->
-              <g transform="translate(108,100)">
-                <rect x="0" y="12" width="80" height="45" fill="#1e3a8a" rx="6" />
-                <rect x="10" y="3" width="60" height="28" fill="#2563eb" rx="5" />
-                <rect x="13" y="6" width="25" height="18" fill="#bfdbfe" rx="2" opacity=".8" />
-                <rect x="42" y="6" width="25" height="18" fill="#bfdbfe" rx="2" opacity=".8" />
-                <circle cx="14" cy="57" r="12" fill="#111827" />
-                <circle cx="14" cy="57" r="7" fill="#374151" />
-                <circle cx="66" cy="57" r="12" fill="#111827" />
-                <circle cx="66" cy="57" r="7" fill="#374151" />
-                <rect x="69" y="17" width="10" height="6" fill="#fcd34d" rx="2" />
-                <!-- CARPOOL label on car -->
-                <text x="40" y="40" text-anchor="middle" font-size="6" fill="#fff" font-family="Oswald,sans-serif" font-weight="700" opacity=".8">CARPOOL</text>
-              </g>
-              <!-- Baobab tree silhouette -->
-              <g transform="translate(10,40)">
-                <rect x="10" y="28" width="12" height="50" fill="#713f12" rx="3" />
-                <ellipse cx="16" cy="26" rx="22" ry="16" fill="#15803d" opacity=".9" />
-                <ellipse cx="6" cy="30" rx="16" ry="10" fill="#166534" opacity=".8" />
-                <ellipse cx="28" cy="30" rx="14" ry="10" fill="#16a34a" opacity=".8" />
-              </g>
-              <!-- Sun -->
-              <circle cx="260" cy="40" r="30" fill="#fbbf24" opacity=".7" />
-              <circle cx="260" cy="40" r="40" fill="#fde68a" opacity=".25" />
-              <!-- Birds -->
-              <path d="M200 25 Q205 20 210 25" fill="none" stroke="#1e3a8a" stroke-width="1.5" />
-              <path d="M218 18 Q223 13 228 18" fill="none" stroke="#1e3a8a" stroke-width="1.5" />
-            </svg>
-            <div class="img-label" data-i18n="gallery.img4">Estrada nacional — Viagem entre cidades</div>
-          </div>
-
-          <!-- Card 5 — Multicaixa / payment -->
-          <div class="img-card">
-            <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="payBg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0f172a" />
-                  <stop offset="100%" stop-color="#1e3a8a" />
-                </linearGradient>
-              </defs>
-              <rect width="300" height="180" fill="url(#payBg)" />
-              <!-- Card 1 (back) -->
-              <rect x="40" y="50" width="170" height="105" fill="#1e40af" rx="14" transform="rotate(-6,125,102)" />
-              <!-- Card 2 (front) -->
-              <rect x="55" y="45" width="185" height="110" fill="#1d4ed8" rx="14" transform="rotate(3,147,100)" />
-              <!-- Chip -->
-              <rect x="80" y="70" width="30" height="22" fill="#fbbf24" rx="4" />
-              <line x1="86" y1="70" x2="86" y2="92" stroke="#f59e0b" stroke-width="1" />
-              <line x1="92" y1="70" x2="92" y2="92" stroke="#f59e0b" stroke-width="1" />
-              <line x1="98" y1="70" x2="98" y2="92" stroke="#f59e0b" stroke-width="1" />
-              <line x1="80" y1="81" x2="110" y2="81" stroke="#f59e0b" stroke-width="1" />
-              <!-- Contactless -->
-              <path d="M118 76 Q126 81 118 86" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-              <path d="M122 71 Q134 81 122 91" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
-              <!-- Card number dots -->
-              <circle cx="80" cy="108" r="3" fill="#fff" opacity=".6" />
-              <circle cx="88" cy="108" r="3" fill="#fff" opacity=".6" />
-              <circle cx="96" cy="108" r="3" fill="#fff" opacity=".6" />
-              <circle cx="104" cy="108" r="3" fill="#fff" opacity=".6" />
-              <circle cx="116" cy="108" r="3" fill="#fff" opacity=".6" />
-              <circle cx="124" cy="108" r="3" fill="#fff" opacity=".6" />
-              <circle cx="132" cy="108" r="3" fill="#fff" opacity=".6" />
-              <circle cx="140" cy="108" r="3" fill="#fff" opacity=".6" />
-              <rect x="150" y="104" width="40" height="8" fill="#fff" rx="2" opacity=".8" />
-              <!-- MULTICAIXA EXPRESS label -->
-              <text x="155" y="90" font-size="8" fill="#fff" font-family="Oswald,sans-serif" font-weight="700" letter-spacing="1" opacity=".9">MULTICAIXA</text>
-              <text x="155" y="101" font-size="7" fill="#f97316" font-family="Oswald,sans-serif" font-weight="600" letter-spacing="1">EXPRESS</text>
-              <!-- Right side: price info -->
-              <rect x="248" y="40" width="42" height="100" fill="#1e3a8a" rx="10" opacity=".5" />
-              <text x="269" y="62" text-anchor="middle" font-size="7" fill="#93c5fd" font-family="Oswald,sans-serif">CUSTO</text>
-              <text x="269" y="75" text-anchor="middle" font-size="11" fill="#fff" font-family="Oswald,sans-serif" font-weight="700">1200</text>
-              <text x="269" y="85" text-anchor="middle" font-size="7" fill="#f97316" font-family="Oswald,sans-serif" font-weight="700">Kz</text>
-              <rect x="255" y="92" width="28" height="2" fill="#3b82f6" rx="1" opacity=".5" />
-              <text x="269" y="108" text-anchor="middle" font-size="7" fill="#93c5fd" font-family="Oswald,sans-serif">POR LUGAR</text>
-              <!-- CARPOOL -->
-              <text x="150" y="168" text-anchor="middle" font-size="9" fill="#f97316" font-family="Oswald,sans-serif" font-weight="700" letter-spacing="2">CARPOOL AO</text>
-            </svg>
-            <div class="img-label" data-i18n="gallery.img5">Pagamento via Multicaixa Express</div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- HOW IT WORKS -->
-      <section class="timeline" id="how">
-        <h2 class="section-title fade-in" data-i18n="how.title">Como funciona</h2>
-        <p class="section-subtitle fade-in" data-i18n="how.subtitle">Em apenas quatro passos simples está pronto a partilhar.</p>
-        <div class="timeline-steps">
-          <div class="timeline-step fade-in">
-            <div class="step-bubble">1</div>
-            <span class="step-title" data-i18n="how.s1.title">Registe-se</span>
-            <span class="step-desc" data-i18n="how.s1.desc">Crie a sua conta gratuita em menos de 2 minutos com email ou conta social.</span>
-          </div>
-          <div class="timeline-step fade-in" style="transition-delay:.1s">
-            <div class="step-bubble">2</div>
-            <span class="step-title" data-i18n="how.s2.title">Defina a Rota</span>
-            <span class="step-desc" data-i18n="how.s2.desc">Indique o ponto de partida, destino e horário preferido para a sua viagem.</span>
-          </div>
-          <div class="timeline-step fade-in" style="transition-delay:.2s">
-            <div class="step-bubble">3</div>
-            <span class="step-title" data-i18n="how.s3.title">Combine</span>
-            <span class="step-desc" data-i18n="how.s3.desc">O sistema encontra as melhores correspondências e envia-lhe sugestões personalizadas.</span>
-          </div>
-          <div class="timeline-step fade-in" style="transition-delay:.3s">
-            <div class="step-bubble">4</div>
-            <span class="step-title" data-i18n="how.s4.title">Viaje e Avalie</span>
-            <span class="step-desc" data-i18n="how.s4.desc">Confirme a viagem, avalie o seu parceiro e contribua para uma comunidade de confiança.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- TESTIMONIALS -->
-      <section class="testimonials" id="testimonials">
-        <h2 class="section-title fade-in" data-i18n="test.title">O que dizem os nossos utilizadores</h2>
-        <p class="section-subtitle fade-in" data-i18n="test.subtitle">Mais de 48.000 pessoas já confiam no CARPOOL diariamente.</p>
-        <div class="testimonials-grid">
-          <div class="testimonial-card fade-in">
-            <div class="stars">★★★★★</div>
-            <p class="testimonial-text" data-i18n="test.t1.text">"O CARPOOL transformou completamente a minha deslocação diária para o trabalho em Luanda. Poupa-me cerca de 25.000 Kz por mês em combustível e conheci pessoas incríveis no trajeto."</p>
-            <div class="testimonial-author">
-              <div class="author-avatar">AF</div>
-              <div>
-                <div class="author-name" data-i18n="test.t1.name">Amara Fernandes</div>
-                <div class="author-role" data-i18n="test.t1.role">Engenheira de Software, Luanda</div>
-              </div>
-            </div>
-          </div>
-          <div class="testimonial-card fade-in" style="transition-delay:.1s">
-            <div class="stars">★★★★★</div>
-            <p class="testimonial-text" data-i18n="test.t2.text">"Como condutor, rentabilizo as minhas viagens entre o Talatona e o Kilamba. A plataforma é extremamente intuitiva e o pagamento via Multicaixa Express é impecável."</p>
-            <div class="testimonial-author">
-              <div class="author-avatar">DC</div>
-              <div>
-                <div class="author-name" data-i18n="test.t2.name">Domingos Carvalho</div>
-                <div class="author-role" data-i18n="test.t2.role">Gestor de Projetos, Luanda</div>
-              </div>
-            </div>
-          </div>
-          <div class="testimonial-card fade-in" style="transition-delay:.05s">
-            <div class="stars">★★★★☆</div>
-            <p class="testimonial-text" data-i18n="test.t3.text">"Uso o CARPOOL há 6 meses em Huambo e a fiabilidade é impressionante. Os perfis verificados dão-me confiança total, especialmente como mulher a viajar sozinha."</p>
-            <div class="testimonial-author">
-              <div class="author-avatar">ML</div>
-              <div>
-                <div class="author-name" data-i18n="test.t3.name">Maria Lopes</div>
-                <div class="author-role" data-i18n="test.t3.role">Médica, Huambo</div>
-              </div>
-            </div>
-          </div>
-          <div class="testimonial-card fade-in" style="transition-delay:.15s">
-            <div class="stars">★★★★★</div>
-            <p class="testimonial-text" data-i18n="test.t4.text">"A funcionalidade de rastreio em tempo real é o que me vendeu. A minha família pode sempre saber onde estou nas viagens entre Benguela e Lobito. Segurança total."</p>
-            <div class="testimonial-author">
-              <div class="author-avatar">JN</div>
-              <div>
-                <div class="author-name" data-i18n="test.t4.name">João Nguyen</div>
-                <div class="author-role" data-i18n="test.t4.role">Estudante Universitário, Benguela</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- ════ SIDEBAR COL ══════════════════════════════════════════ -->
-    <aside class="sidebar-col" id="sidebar-top">
-
-      <!-- SEARCH WIDGET -->
-      <div class="sidebar-widget" id="sidebar-search">
-        <div class="widget-title">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <span data-i18n="sb.search.title">Pesquisar Boleia</span>
-        </div>
-        <form action="<?= url("/pesquisar-viagens") ?>" method="post">
-          <label class="form-label"   data-i18n="sb.search.origin">Origem</label>
-          <input type="text" name="origin"  class="neu-input" data-i18n-placeholder="sb.search.origin_ph" placeholder="De onde parte?"  required/>
-          <label class="form-label" data-i18n="sb.search.dest">Destino</label>
-          <input type="text" name="destination" class="neu-input" data-i18n-placeholder="sb.search.dest_ph" placeholder="Para onde vai?"  required  />
-          <label class="form-label" data-i18n="sb.search.date">Data</label>
-          <input type="date" name="date"  class="neu-input"  required />
-          <label class="form-label" data-i18n="sb.search.seats">Lugares</label>
-          <select class="neu-input" name="seats"  required>
-            <option value="">Selecione...</option>
-            <?php
-            $lugares = getOpcoesLugaresCarona(6); // ou 8, 10, etc
-            foreach ($lugares as $lugar):
-            ?>
-              <option value="<?= $lugar['value'] ?>"><?= $lugar['label'] ?></option>
-            <?php endforeach; ?>
-          </select>
-          <button class="btn-full" id="btn-search">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <span data-i18n="sb.search.btn">Pesquisar</span>
-          </button>
-        </form>
-
-      </div>
-    </aside>
-    <!-- ════ END SIDEBAR ══════════════════════════════════════════ -->
-
   </div>
-  <!-- ─── END PAGE GRID ──────────────────────────────────────────── -->
+</header>
 
-  <!-- ─── FOOTER ────────────────────────────────────────────────── -->
-  <footer>
-    <div class="footer-grid">
-      <div>
-        <div class="footer-brand">CAR<span>POOL</span></div>
-        <p class="footer-desc" data-i18n="footer.desc">A plataforma de mobilidade partilhada que liga pessoas, poupa dinheiro e protege o planeta. Junte-se a mais de 48.000 utilizadores ativos.</p>
-      </div>
-      <div>
-        <div class="footer-col-title" data-i18n="footer.col1">Plataforma</div>
-        <ul class="footer-links">
-          <li><a href="#" data-i18n="footer.f1">Como Funciona</a></li>
-          <li><a href="#" data-i18n="footer.f2">Preços</a></li>
-          <li><a href="#" data-i18n="footer.f3">Segurança</a></li>
-          <li><a href="#" data-i18n="footer.f4">App Móvel</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title" data-i18n="footer.col2">Empresa</div>
-        <ul class="footer-links">
-          <li><a href="#" data-i18n="footer.c1">Sobre Nós</a></li>
-          <li><a href="#" data-i18n="footer.c2">Blog</a></li>
-          <li><a href="#" data-i18n="footer.c3">Imprensa</a></li>
-          <li><a href="#" data-i18n="footer.c4">Carreiras</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title" data-i18n="footer.col3">Suporte</div>
-        <ul class="footer-links">
-          <li><a href="#" data-i18n="footer.s1">Centro de Ajuda</a></li>
-          <li><a href="#" data-i18n="footer.s2">Contacto</a></li>
-          <li><a href="#" data-i18n="footer.s3">Privacidade</a></li>
-          <li><a href="#" data-i18n="footer.s4">Termos</a></li>
-        </ul>
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy reveal">
+      <h1>Muito Melhor do que<br><span class="hl">dirigir sozinho</span></h1>
+      <p>Partilha boleias com pessoas da tua zona. Divide custos, reduz emissões e conhece gente nova — tudo a partir da app Carpool.</p>
+      <div class="hero-cta">
+        <a href="#book" class="btn btn-blue"><i class="fa-solid fa-car-side"></i> Oferecer boleia</a>
+        <a href="#how" class="btn btn-outline">Procurar boleia</a>
       </div>
     </div>
-    <div class="footer-bottom">
-      <span class="footer-copy" data-i18n="footer.copy">© 2025 CARPOOL Angola Lda. Todos os direitos reservados.</span>
-      <div class="footer-socials">
-        <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
-        <a href="#" class="social-icon"><i class="fa-brands fa-twitter"></i></a>
-        <a href="#" class="social-icon"><i class="fa-brands fa-linkedin"></i></a>
-        <a href="#" class="social-icon"><i class="fa-brands fa-facebook"></i></a>
+    <div class="hero-media reveal">
+      <div class="dotmap" aria-hidden="true">
+        <svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse">
+              <circle cx="2.5" cy="2.5" r="2.4" fill="var(--accent)"/>
+            </pattern>
+          </defs>
+          <g fill="url(#dots)">
+            <path d="M150,150 C210,95 320,110 335,175 C350,235 285,265 240,255 C195,245 160,225 150,150 Z"/>
+            <path d="M250,300 C295,288 325,322 312,385 C300,445 268,472 248,442 C228,412 228,342 250,300 Z"/>
+            <path d="M480,140 C545,118 605,142 602,205 C600,262 560,300 542,362 C522,422 492,422 482,360 C472,300 452,200 480,140 Z"/>
+            <path d="M620,120 C725,88 865,112 882,182 C900,252 822,292 760,282 C700,272 640,242 620,182 Z"/>
+            <path d="M800,360 C842,348 902,360 900,402 C898,442 850,452 820,432 C792,412 782,382 800,360 Z"/>
+          </g>
+        </svg>
+      </div>
+      <img class="hero-car" src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=80" alt="Grupo de amigos em boleia">
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ RECALL ══════════ -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="center reveal">
+      <p class="eyebrow">Vantagens</p>
+      <h2 class="section-title">Tudo o que precisas de saber sobre boleias</h2>
+      <p class="section-sub">Partilhar carro é simples, seguro e económico. Eis o que torna a Carpool diferente.</p>
+    </div>
+
+    <div class="recall-stage">
+      <div class="recall-col left reveal">
+        <div class="recall-item"><div class="recall-ico"><i class="fa-solid fa-location-dot"></i></div><div><h4>Ponto de encontro</h4><span>Combina o local mais conveniente</span></div></div>
+        <div class="recall-item"><div class="recall-ico"><i class="fa-solid fa-euro-sign"></i></div><div><h4>Custos divididos</h4><span>Preço justo calculado automaticamente</span></div></div>
+        <div class="recall-item"><div class="recall-ico"><i class="fa-solid fa-shield-halved"></i></div><div><h4>Perfis verificados</h4><span>Avaliações e identidade confirmada</span></div></div>
+      </div>
+
+      <div class="recall-car reveal">
+        <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" alt="Carro partilhado">
+      </div>
+
+      <div class="recall-col reveal">
+        <div class="recall-item"><div class="recall-ico"><i class="fa-solid fa-flag-checkered"></i></div><div><h4>Destino final</h4><span>Deixa-te onde precisas, sem desvios</span></div></div>
+        <div class="recall-item"><div class="recall-ico"><i class="fa-solid fa-suitcase-rolling"></i></div><div><h4>Espaço para bagagem</h4><span>Indica o volume no pedido</span></div></div>
+        <div class="recall-item"><div class="recall-ico"><i class="fa-solid fa-comments"></i></div><div><h4>Chat integrado</h4><span>Combina detalhes em segurança</span></div></div>
       </div>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <!-- ─── JAVASCRIPT ─────────────────────────────────────────────── -->
-  <script src="<?= url_asset("js/home.js") ?>">
-  </script>
+<!-- ══════════ COMPANION ══════════ -->
+<section class="section companion" id="about">
+  <div class="container comp-grid">
+    <div class="comp-media reveal">
+      <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1100&q=80" alt="Amigos a partilhar boleia">
+      <div class="badge"><i class="fa-solid fa-leaf"></i> Eco-friendly</div>
+    </div>
+    <div class="comp-copy reveal">
+      <p class="eyebrow">A tua viagem</p>
+      <h2 class="section-title">Um companheiro fiável para o teu dia a dia</h2>
+      <p>Do trajeto casa-trabalho às viagens de fim de semana, a Carpool conecta-te a condutores e passageiros de confiança. Menos carros na estrada, mais dinheiro no bolso.</p>
+      <ul class="comp-list">
+        <li><i class="fa-solid fa-circle-check"></i> Reduz até 70% dos custos de combustível</li>
+        <li><i class="fa-solid fa-circle-check"></i> Menos emissões CO₂ — contribui para o planeta</li>
+        <li><i class="fa-solid fa-circle-check"></i> Comunidade verificada com avaliações reais</li>
+      </ul>
+      <a href="#book" class="btn btn-accent">Começar agora <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
 
+<!-- ══════════ APPS / QR ══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="center reveal">
+      <p class="eyebrow">Descarrega a app</p>
+      <h2 class="section-title">Encontra ou oferece boleia em segundos</h2>
+    </div>
+    <div class="apps-grid">
+      <div class="app-card reveal">
+        <div class="qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=1e3a8a&bgcolor=ffffff&data=https://apps.apple.com/carpool" alt="QR App Store"></div>
+        <div class="app-info">
+          <h3>Para passageiros</h3>
+          <p>Encontra boleias na tua zona, reserva e paga em segurança.</p>
+          <div class="store-badges">
+            <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M16.365 1.43c0 1.14-.46 2.21-1.21 3.02-.79.86-2.07 1.52-3.13 1.44-.13-1.1.42-2.27 1.16-3.05.82-.86 2.24-1.5 3.18-1.41zM20.5 17.2c-.36.83-.79 1.6-1.3 2.3-.79 1.1-1.6 2.2-2.9 2.23-1.27.03-1.68-.75-3.12-.75-1.45 0-1.9.73-3.13.77-1.25.04-2.17-1.2-2.96-2.3-1.6-2.2-2.82-6.2-1.18-8.92.82-1.35 2.28-2.2 3.85-2.23 1.24-.02 2.42.84 3.18.84.76 0 2.19-1.04 3.69-.89.63.03 2.4.23 3.54 1.92-.09.06-2.11 1.24-2.09 3.7.02 2.95 2.58 3.93 2.6 3.94-.02.06-.4 1.38-1.32 2.71z"/></svg> App Store</a>
+            <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M3.6 2.3c-.3.3-.5.7-.5 1.3v16.8c0 .6.2 1 .5 1.3l.1.1L13 12.1v-.2L3.7 2.2l-.1.1zM16.6 15.7l-3.4-3.4v-.2l3.4-3.4.1.1 4 2.3c1.1.6 1.1 1.7 0 2.3l-4 2.3-.1.1zM13.2 12.5l3.4 3.4-12.6 7.2c-.4.2-.8.2-1.1 0l10.3-10.6zM2.9.9c-.3-.2-.7-.2-1.1 0l12.6 7.2-3.4 3.4L2.9.9z"/></svg> Google Play</a>
+          </div>
+        </div>
+      </div>
+      <div class="app-card reveal">
+        <div class="qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=1e3a8a&bgcolor=ffffff&data=https://carpool.app/driver" alt="QR Condutor"></div>
+        <div class="app-info">
+          <h3>Para condutores</h3>
+          <p>Oferece boleias, define o teu preço e rentabiliza os teus trajetos.</p>
+          <div class="store-badges">
+            <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M16.365 1.43c0 1.14-.46 2.21-1.21 3.02-.79.86-2.07 1.52-3.13 1.44-.13-1.1.42-2.27 1.16-3.05.82-.86 2.24-1.5 3.18-1.41zM20.5 17.2c-.36.83-.79 1.6-1.3 2.3-.79 1.1-1.6 2.2-2.9 2.23-1.27.03-1.68-.75-3.12-.75-1.45 0-1.9.73-3.13.77-1.25.04-2.17-1.2-2.96-2.3-1.6-2.2-2.82-6.2-1.18-8.92.82-1.35 2.28-2.2 3.85-2.23 1.24-.02 2.42.84 3.18.84.76 0 2.19-1.04 3.69-.89.63.03 2.4.23 3.54 1.92-.09.06-2.11 1.24-2.09 3.7.02 2.95 2.58 3.93 2.6 3.94-.02.06-.4 1.38-1.32 2.71z"/></svg> App Store</a>
+            <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M3.6 2.3c-.3.3-.5.7-.5 1.3v16.8c0 .6.2 1 .5 1.3l.1.1L13 12.1v-.2L3.7 2.2l-.1.1zM16.6 15.7l-3.4-3.4v-.2l3.4-3.4.1.1 4 2.3c1.1.6 1.1 1.7 0 2.3l-4 2.3-.1.1zM13.2 12.5l3.4 3.4-12.6 7.2c-.4.2-.8.2-1.1 0l10.3-10.6zM2.9.9c-.3-.2-.7-.2-1.1 0l12.6 7.2-3.4 3.4L2.9.9z"/></svg> Google Play</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ BLOG ══════════ -->
+<section class="section" id="news" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="container">
+    <div class="center reveal">
+      <p class="eyebrow">Fica a par</p>
+      <h2 class="section-title">Artigos e novidades</h2>
+      <p class="section-sub">Dicas, guias e histórias para aproveitares ao máximo as tuas boleias.</p>
+    </div>
+    <div class="blog-grid">
+      <article class="post reveal">
+        <div class="post-img"><span class="tag">5 MIN</span><img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80" alt="Interior carro"></div>
+        <div class="post-body"><h3>10 Dicas para uma boleia segura</h3><div class="post-meta"><span class="av">J</span> João Silva · Dez 2026</div></div>
+      </article>
+      <article class="post reveal">
+        <div class="post-img"><span class="tag">3 MIN</span><img src="https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=800&q=80" alt="Estrada"></div>
+        <div class="post-body"><h3>Como poupar 200€/mês com carpooling</h3><div class="post-meta"><span class="av">A</span> Ana Costa · Dez 2026</div></div>
+      </article>
+      <article class="post reveal">
+        <div class="post-img"><span class="tag">4 MIN</span><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80" alt="Grupo amigos"></div>
+        <div class="post-body"><h3>O impacto ambiental de partilhar carro</h3><div class="post-meta"><span class="av">M</span> Miguel Reis · Nov 2026</div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ BOOKING / FORM ══════════ -->
+<section class="section book" id="book">
+  <div class="container book-grid">
+    <div class="reveal">
+      <p class="eyebrow">Junta-te à Carpool</p>
+      <h2 class="section-title">Pronto para partilhar?</h2>
+      <p class="section-sub">Cria a tua conta em 1 minuto. Começa a oferecer ou procurar boleias hoje mesmo.</p>
+      <ul class="comp-list" style="margin-top:1.5rem">
+        <li><i class="fa-solid fa-circle-check"></i> Registo gratuito, sem taxas escondidas</li>
+        <li><i class="fa-solid fa-circle-check"></i> Comunidade verificada e segura</li>
+        <li><i class="fa-solid fa-circle-check"></i> Suporte 24/7 em português</li>
+      </ul>
+    </div>
+    <form class="form-card reveal" method="post" action="register.php">
+      <h3>Criar conta</h3>
+      <p class="hint">Começa a partilhar em minutos.</p>
+      <div class="field"><label>Nome completo</label><input class="input" type="text" name="name" placeholder="João Silva" required></div>
+      <div class="row2">
+        <div class="field"><label>Email</label><input class="input" type="email" name="email" placeholder="tu@email.com" required></div>
+        <div class="field"><label>Telemóvel</label><input class="input" type="tel" name="phone" placeholder="+351 900 000 000" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Password</label><input class="input" type="password" name="password" placeholder="••••••••" required></div>
+        <div class="field"><label>Confirmar</label><input class="input" type="password" name="confirm_password" placeholder="••••••••" required></div>
+      </div>
+      <button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:.5rem" type="submit"><i class="fa-solid fa-car-side"></i> Criar conta</button>
+      <p class="form-foot">Já tens conta? <a href="#">Entrar</a></p>
+    </form>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><span class="mark"><i class="fa-solid fa-car-side"></i></span>Carpool</div>
+        <p class="foot-desc">Way better than driving alone. Partilha boleias, divide custos e conhece gente nova.</p>
+      </div>
+      <div class="foot-col"><h5>Empresa</h5><ul><li><a href="#about">Sobre nós</a></li><li><a href="#">Carreiras</a></li><li><a href="#">Imprensa</a></li></ul></div>
+      <div class="foot-col"><h5>Produto</h5><ul><li><a href="#how">Como funciona</a></li><li><a href="#book">Preços</a></li><li><a href="#">Segurança</a></li></ul></div>
+      <div class="foot-col"><h5>Apoio</h5><ul><li><a href="#">Centro de ajuda</a></li><li><a href="#">Contacto</a></li><li><a href="#">Termos</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <small>© 2026 Carpool. Todos os direitos reservados.</small>
+      <div class="socials">
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const tBtn=document.getElementById('themeBtn');
+tBtn.addEventListener('click',()=>{
+  document.body.classList.toggle('dark');
+  tBtn.querySelector('i').className=document.body.classList.contains('dark')?'fa-solid fa-sun':'fa-solid fa-moon';
+});
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
 </body>
-
 </html>
