@@ -117,9 +117,9 @@ private function session(): Session
             if ($user['role']==="Passageiro") {
                redirect('/'); 
             }elseif($user['role']==="Motorista"){
-                redirect('/motorista/'); 
+                redirect('/motorista'); 
             }elseif($user['role']==="Admin"){
-                redirect("/admin/");
+                redirect("/admin");
             }
         } else {
             // Falha no login

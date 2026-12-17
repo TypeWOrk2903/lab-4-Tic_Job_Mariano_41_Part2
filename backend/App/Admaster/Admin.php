@@ -2,6 +2,8 @@
 
 namespace Backend\App\Admaster;
 
+use Backend\support\Session;
+
 class Admin
 {
 
@@ -22,5 +24,15 @@ class Admin
 
         extract($data, EXTR_SKIP);
         require $viewPath;
+    }
+    public function index() : void {
+        $s=new Session();
+              $data = [
+            "pageTitle"     => "CARPOOL Angola — Admin",
+            "userName"=> $s->get("user_name"),
+            "avatar"=>$s->get("user_avatar")
+        ];
+
+        $this->view("dashboardAdm", $data);
     }
 }

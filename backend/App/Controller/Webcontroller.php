@@ -2,6 +2,7 @@
 
 namespace Backend\App\Controller;
 
+use Backend\database\location;
 use Backend\support\Session;
 
 class WebController
@@ -32,9 +33,11 @@ class WebController
     public function index(): void
     {
         $s=new Session();
+        $loc=new location();
         $this->view('home', [
             'pageTitle' => 'Carpool — Boleias Partilhadas',
             'isLoggedIn'=>$this->isLoggedIn(),
+            "location"=> $loc->getAll(),
             'userName'=>$s->get("user_name"),
             'userAvatar'=>$s->get("user_avatar")
         ]);

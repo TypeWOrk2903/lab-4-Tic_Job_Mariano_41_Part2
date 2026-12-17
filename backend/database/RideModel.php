@@ -1,4 +1,5 @@
 <?php
+
 namespace Backend\database;
 
 use Backend\support\Model;
@@ -18,42 +19,47 @@ class RideModel extends Model
      * @param string $date Data da viagem (Y-m-d)
      * @return array Lista de viagens
      */
-    public function searchAvailableRides(string $origin, string $destination, string $date): array
+    public function searchAvailableRides(int $origin, int  $destination, string $date): array
     {
         $sql = "
-            SELECT 
-                r.id,
-                r.driver_id,
-                r.origin_id,
-                r.destination_id,
-                r.departure_time,
-                r.available_seats,
-                r.price_per_seat,
-                r.status,
-                u.name AS driver_name,
-                u.avatar,
-                o.city_name AS origin_city,
-                d.city_name AS destination_city,
-                COALESCE(AVG(ur.stars), 0) AS avg_rating,
-                COUNT(ur.id) AS total_ratings
-            FROM rides r
-            INNER JOIN users u ON r.driver_id = u.id
-            INNER JOIN locations o ON r.origin_id = o.id
-            INNER JOIN locations d ON r.destination_id = d.id
-            LEFT JOIN reviews ur ON ur.evaluated_id = r.driver_id
-            WHERE r.status = 'active'
-              AND DATE(r.departure_time) = :search_date
-              AND o.city_name LIKE :origin
-              AND d.city_name LIKE :destination
-            GROUP BY r.id
-            HAVING r.available_seats > 0
-            ORDER BY r.departure_time ASC
-        ";
+    SELECT 
+        r.id,
+        r.driver_id,
+        r.origin_id,
+        r.destination_id,
+        r.departure_time,
+        r.available_seats,
+        r.price_per_seat,
+        r.status,
+        u.name AS driver_name,
+        u.avatar,
+        o.city_name AS origin_city,
+        d.city_name AS destination_city,
+        COALESCE(AVG(ur.stars), 0) AS avg_rating,
+        COUNT(ur.id) AS total_ratings
+    FROM rides r
+    INNER JOIN users u ON r.driver_id = u.id
+    INNER JOIN citys o ON r.origin_id = o.id
+    INNER JOIN citys d ON r.destination_id = d.id
+    LEFT JOIN reviews ur ON ur.evaluated_id = r.driver_id AND ur.evaluated_as = 'driver'
+    WHERE r.status = 'active'
+      AND r.available_seats > 0
+      AND DATE(r.departure_time) = :search_date
+      AND o.city_name LIKE :origin
+      AND d.city_name LIKE :destination
+    GROUP BY 
+        r.id, 
+        u.name, 
+        u.avatar, 
+        o.city_name, 
+        d.city_name
+    ORDER BY r.departure_time ASC
+";
 
         $params = [
             ':search_date' => $date,
-            ':origin'      => '%' . trim($origin) . '%',
-            ':destination' => '%' . trim($destination) . '%'
+            ':origin'      =>  $origin ,
+            ':destination' => $destination
         ];
 
         $stmt = $this->query($sql, $params);
@@ -76,8 +82,8 @@ class RideModel extends Model
                 COALESCE(AVG(ur.stars), 0) AS avg_rating
             FROM rides r
             INNER JOIN users u ON r.driver_id = u.id
-            INNER JOIN locations o ON r.origin_id = o.id
-            INNER JOIN locations d ON r.destination_id = d.id
+            INNER JOIN citys o ON r.origin_id = o.id
+            INNER JOIN citys d ON r.destination_id = d.id
             LEFT JOIN reviews ur ON ur.evaluated_id = r.driver_id
             WHERE r.id = :id
             GROUP BY r.id

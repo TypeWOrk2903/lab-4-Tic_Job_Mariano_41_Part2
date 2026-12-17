@@ -2,7 +2,10 @@
 
 namespace Backend\App\Drivers;
 
+use Backend\database\DriverBrand;
 use Backend\database\DriverModel;
+use Backend\database\ModelVehicle;
+use Backend\database\Vehicle;
 use Backend\support\Session;
 
 /**
@@ -65,4 +68,47 @@ class Driver
 
         $this->view("homedriver", $data);
     }
+    /**
+     * ====================== O MEU CARRO ======================
+     * Página de gestão do veículo do motorista
+     */
+  public function Mycar(): void
+{
+    // 1. Authentication Check
+    if (!$this->isLoggedIn()) {
+        redirect('login');
+        return;
+    }
+
+    $userId = $_SESSION['user_id'];
+
+ 
+    $newVehicle = new Vehicle();
+    $newVehicle->bootstrap($_POST); // Preenche o objeto com o formulário
+    
+    // Salva ou atualiza no banco de dados
+    if ($this->driverModel->saveDriverVehicle($userId, $newVehicle)) {
+        // Redireciona para limpar o POST e atualizar a página
+        redirect('motorista/meucarro'); 
+        return;
+    }
+    // 3. Fetch Data for the View (Get)
+    $driveBrand = new DriverBrand();
+    $models = new ModelVehicle();
+
+    $data = [
+        "pageTitle"          => "CARPOOL - O Meu Carro",
+        "isLoggedIn"         => true, // Fixed casing
+        "driver"             => $this->driverModel->findDriverById($userId),
+        "vehicle"            => $this->driverModel->getDriverVehicle($userId),
+        "brand"              => $driveBrand->getAll(),
+        "brand_name"=> (new  Vehicle())->queryb("SELECT brand_id,(SELECT `name` from vehicle_brands)as brand_name from vehicles where user_id=$userId "),
+        "model_name"=>(new  Vehicle())->queryb("SELECT model_id,(SELECT `name` from vehicle_models)as model_name from vehicles where user_id=$userId "),
+        "model"              => $models->getAll(),
+        "maintenanceHistory" => $this->driverModel->getVehicleMaintenanceHistory($userId)
+    ];
+
+    // 4. Render View
+    $this->view("myCar", $data);
+}
 }

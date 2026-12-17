@@ -2,24 +2,30 @@
 
 namespace Backend\support;
 
+use PDO;
 use PDOException;
+use InvalidArgumentException;
 
 abstract class Model extends Connection
 {
-
     /**
      * @var PDO
      */
     protected $db;
+    
     private ?int $id = null;
+    
     /**
      * @var string O nome da tabela no banco de dados (ex: 'users', 'rides')
      */
     protected $table = '';
+    
     /** Dados do registro atual (nome da coluna => valor). */
     protected array $data = [];
+    
     /** Última mensagem de erro de operação. */
     protected ?string $fail = null;
+    
     /**
      * Colunas protegidas: jamais são enviadas no INSERT/UPDATE automático.
      * Os models filhos podem sobrescrever ou ampliar este array.
@@ -34,8 +40,9 @@ abstract class Model extends Connection
 
     /**
      * Executa uma query SQL customizada com Prepared Statements de forma segura.
+     * ATENÇÃO: O chamador é responsável por NÃO concatenar input do usuário na string $sql.
      */
-    protected function query(string $sql, array $params = [])
+    protected function buscar(string $sql, array $params = []): \PDOStatement
     {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
@@ -47,27 +54,32 @@ abstract class Model extends Connection
      */
     public function getAll(): array
     {
-        return $this->query("SELECT * FROM {$this->table}")->fetchAll();
+        $table = $this->validateIdentifier($this->table);
+        $stmt = $this->db->prepare("SELECT * FROM {$table}");
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 
     /**
      * Procura um registro específico pelo seu ID.
      */
-    public function find(int $id)
+    public function find(int $id): array|false|null
     {
-        return $this->query("SELECT * FROM {$this->table} WHERE id = :id", ['id' => $id])->fetch();
+        $table = $this->validateIdentifier($this->table);
+        $stmt = $this->db->prepare("SELECT * FROM {$table} WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetch();
     }
 
     /**
-     * Insere um novo registro dinamicamente no banco de dados.
+     * Insere ou atualiza um registro dinamicamente no banco de dados.
      * 
-     * @param array $data Array associativo ['campo_banco' => 'valor']
-     * @return int Retorna o ID do registro recém inserido
+     * @return bool Retorna true se salvo com sucesso, false caso contrário
      */
     public function save(): bool
     {
         if (empty($this->table)) {
-            $this->fail = 'A propriedade $entity não foi definida no model ' . static::class . '.';
+            $this->fail = 'A propriedade $table não foi definida no model ' . static::class . '.';
             return false;
         }
 
@@ -80,13 +92,10 @@ abstract class Model extends Connection
             return false;
         }
 
-        return $this->update(
-            $this->table,
-            $this->data,
-            'id = :id',
-            "id={$this->id}"
-        );
+        // CORREÇÃO: Chamada ajustada para corresponder à assinatura do método update(int $id, array $data)
+        return $this->update($this->id, $this->data);
     }
+
     /**
      * INSERT INTO `$table` (colunas…) VALUES (:placeholders…)
      *
@@ -103,19 +112,32 @@ abstract class Model extends Connection
             return null;
         }
 
-        $columns      = implode(', ', array_keys($data));
-        $placeholders = ':' . implode(', :', array_keys($data));
-        $sql          = "INSERT INTO {$table} ({$columns}) VALUES ({$placeholders})";
+        $table = $this->validateIdentifier($table);
+        
+        $columns = [];
+        $params = [];
+        
+        // Validação rigorosa de cada nome de coluna antes da interpolação
+        foreach ($data as $key => $value) {
+            $safeKey = $this->validateIdentifier($key);
+            $columns[] = $safeKey;
+            $params[":{$safeKey}"] = $value;
+        }
+
+        $columnsStr = implode(', ', $columns);
+        $placeholders = implode(', ', array_keys($params));
+        $sql = "INSERT INTO {$table} ({$columnsStr}) VALUES ({$placeholders})";
 
         try {
-            $stmt = Connection::getInstance()->prepare($sql);
-            $stmt->execute($this->buildNamedParams($data));
-            return (int) Connection::getInstance()->lastInsertId();
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
+            return (int) $this->db->lastInsertId();
         } catch (PDOException $e) {
             $this->fail = $e->getMessage();
             return null;
         }
     }
+
     /**
      * Define o id do registro (usado pelo save() para decidir UPDATE).
      */
@@ -134,21 +156,35 @@ abstract class Model extends Connection
      */
     public function update(int $id, array $data): bool
     {
-        $fields = array_keys($data);
-        $lines  = array_map(fn($field) => "{$field} = :{$field}", $fields);
+        $data = $this->filterSafe($data);
+        
+        if (empty($data)) {
+            return true; // Nada para atualizar, considerado sucesso
+        }
 
-        $sql = sprintf(
-            "UPDATE %s SET %s WHERE id = :id_filter",
-            $this->table,
-            implode(', ', $lines)
-        );
+        $table = $this->validateIdentifier($this->table);
+        $fields = [];
+        $params = [];
 
-        // Adiciona o ID do filtro ao array de parâmetros com segurança
-        $data['id_filter'] = $id;
+        // Validação rigorosa de cada nome de coluna antes da interpolação
+        foreach ($data as $key => $value) {
+            $safeKey = $this->validateIdentifier($key);
+            $fields[] = "{$safeKey} = :{$safeKey}";
+            $params[":{$safeKey}"] = $value;
+        }
 
-        $stmt = $this->query($sql, $data);
+        $params[':id_filter'] = $id;
+        $fieldsStr = implode(', ', $fields);
+        $sql = "UPDATE {$table} SET {$fieldsStr} WHERE id = :id_filter";
 
-        return $stmt->rowCount() > 0;
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->rowCount() > 0;
+        } catch (PDOException $e) {
+            $this->fail = $e->getMessage();
+            return false;
+        }
     }
 
     /**
@@ -156,9 +192,12 @@ abstract class Model extends Connection
      */
     public function delete(int $id): bool
     {
-        $stmt = $this->query("DELETE FROM {$this->table} WHERE id = :id", ['id' => $id]);
+        $table = $this->validateIdentifier($this->table);
+        $stmt = $this->db->prepare("DELETE FROM {$table} WHERE id = :id");
+        $stmt->execute(['id' => $id]);
         return $stmt->rowCount() > 0;
     }
+
     /**
      * Remove as colunas listadas em $this->safe do array de dados.
      */
@@ -168,15 +207,18 @@ abstract class Model extends Connection
     }
 
     /**
-     * Converte array [coluna => valor] em array [:coluna => valor]
-     * para uso no execute() do PDO.
+     * Valida se um identificador (tabela ou coluna) contém apenas caracteres seguros.
+     * Previne SQL Injection em nomes de tabelas e colunas.
+     * 
+     * @throws InvalidArgumentException Se o identificador for inválido.
      */
-    private function buildNamedParams(array $data): array
+    private function validateIdentifier(string $identifier): string
     {
-        $params = [];
-        foreach ($data as $key => $value) {
-            $params[":{$key}"] = $value;
+        // Permite apenas letras, números e underscore. 
+        // Isso bloqueia caracteres como ';', '--', ' ', etc.
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $identifier)) {
+            throw new InvalidArgumentException("Nome de identificador de banco de dados inválido: '{$identifier}'");
         }
-        return $params;
+        return $identifier;
     }
 }

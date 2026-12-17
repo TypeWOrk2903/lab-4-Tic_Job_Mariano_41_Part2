@@ -99,3 +99,8 @@ function getOpcoesLugaresCarona(int $maximo = 6): array
 
     return $opcoes;
 }
+
+function matriculaValida(string $matricula) {
+    $padrao = "/^[A-Z]{3}+-\d{2}-\d{2}-[A-Z]{2}$/";
+    return preg_match($padrao, $matricula) === 1;
+}

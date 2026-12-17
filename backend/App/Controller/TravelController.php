@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Backend\App\Controller;
 
+use Backend\database\location;
 use Backend\database\RideModel;
 use Backend\database\UserModel;
 use Backend\support\IdMask;
@@ -46,9 +47,9 @@ class TravelController
     public function search()
     {
         // Captura os parâmetros (POST tem prioridade)
-        $origin      = trim($_POST['origin'] ?? $_GET['origin'] ?? 'Talatona');
-        $destination = trim($_POST['destination'] ?? $_GET['destination'] ?? 'Maianga');
-        $date        = $_POST['date'] ?? $_GET['date'] ?? date('Y-m-d');
+        $origin      = (int)($_POST['origin'] ?? $_GET['origin'] ?? 0);
+        $destination = (int) $_POST['destination'] ?? $_GET['destination'] ?? 0;
+        $date        = $_POST['date'] ?? $_GET['date'] ?? date('Y-m-d H:i');
         $seats       = (int)($_POST['seats'] ?? $_GET['seats'] ?? 1);
 
         // Validação básica de data
@@ -57,19 +58,15 @@ class TravelController
         }
 
         // Busca as viagens
-        try {
-            $rides = $this->rideModel->searchAvailableRides($origin, $destination, $date);
-        } catch (\Exception $e) {
-            $rides = [];
-            setFlash('errors', ['Erro ao buscar viagens. Tente novamente.']);
-        }
-
+            $loc=new location();
+            $rides = $this->rideModel->searchAvailableRides($origin, $destination, $date);      
         // Dados para a View
         $data = [
             "pageTitle"     => "CARPOOL Angola — Viagens Encontradas",
             "IsLoggedIn"    => $this->isLoggedIn(),
-            "origin"        => htmlspecialchars($origin),
-            "destination"   => htmlspecialchars($destination),
+            "location"       => $loc,
+            "destination" =>$destination,
+            "origin"     =>$origin,
             "date"          => $date,
             "seats"         => $seats,
             "rides"         => $rides,
